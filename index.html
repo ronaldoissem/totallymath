@@ -1,0 +1,229 @@
+import React, { useMemo, useState } from "react";
+
+// --- Simple Poki-like layout (no copyrighted games included) ---
+// NOTE: Only add games you have the rights/permission to embed or link.
+// Many popular .io titles restrict embedding; always check each game's policy.
+
+const GAMES = [
+  {
+    id: "astro-dash",
+    title: "Astro Dash",
+    desc: "Fast-paced endless runner in space.",
+    categories: ["Action", "Arcade"],
+    tags: ["runner", "space", "casual"],
+    thumb: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800&auto=format&fit=crop&q=60",
+    // Use one of: type: "link" | "embed"
+    type: "link",
+    url: "https://example.com/astro-dash", // Replace with your own game link
+    allowed: true,
+  },
+  {
+    id: "puzzle-blox",
+    title: "Puzzle Blox",
+    desc: "Chill block-matching brain teaser.",
+    categories: ["Puzzle"],
+    tags: ["logic", "match", "relax"],
+    thumb: "https://images.unsplash.com/photo-1520975922327-27f9b9b3f259?w=800&auto=format&fit=crop&q=60",
+    type: "embed",
+    // Embed only games you own or that explicitly allow embedding
+    embedSrc: "https://your-domain.com/games/puzzle-blox/index.html",
+    allowed: true,
+  },
+  {
+    id: "shell-shockers",
+    title: "Shell Shockers (placeholder)",
+    desc: "Listed for layout demo only. Obtain permission from the developer before adding.",
+    categories: ["Action", "Shooter"],
+    tags: ["multiplayer", "fps"],
+    thumb: "https://images.unsplash.com/photo-1520975922327-27f9b9b3f259?w=800&auto=format&fit=crop&q=60",
+    type: "info",
+    allowed: false,
+    policyNote: "Do not embed or mirror without explicit permission.",
+  },
+  {
+    id: "smash-karts",
+    title: "Smash Karts (placeholder)",
+    desc: "Kart battle game — add only if the publisher allows linking/embedding.",
+    categories: ["Racing", "Action"],
+    tags: ["multiplayer", "karts"],
+    thumb: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&auto=format&fit=crop&q=60",
+    type: "info",
+    allowed: false,
+    policyNote: "Respect the developer's terms.",
+  },
+  {
+    id: "roblox",
+    title: "Roblox (cannot embed)",
+    desc: "Roblox experiences open in the Roblox app/site. Link out if permitted by school/guardian policies.",
+    categories: ["Platform"],
+    tags: ["ugc", "sandbox"],
+    thumb: "https://images.unsplash.com/photo-1606112219348-204d7d8b94ee?w=800&auto=format&fit=crop&q=60",
+    type: "link",
+    url: "https://www.roblox.com/discover",
+    allowed: false,
+    policyNote: "Roblox generally cannot be embedded in third-party sites.",
+  },
+];
+
+const CATEGORIES = [
+  "All",
+  ...Array.from(new Set(GAMES.flatMap((g) => g.categories))).sort(),
+];
+
+function Header({ query, setQuery }) {
+  return (
+    <header className="sticky top-0 z-10 backdrop-blur bg-white/70 border-b">
+      <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3">
+        <div className="text-2xl font-black tracking-tight">PlayHub</div>
+        <div className="ml-auto w-full max-w-md relative">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search games…"
+            className="w-full rounded-2xl border px-4 py-2 pr-10 focus:outline-none focus:ring"
+          />
+          <span className="absolute right-3 top-2.5 text-gray-400">⌘K</span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function CategoryBar({ category, setCategory }) {
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-2">
+      {CATEGORIES.map((c) => (
+        <button
+          key={c}
+          onClick={() => setCategory(c)}
+          className={`px-4 py-1.5 rounded-full border text-sm ${
+            c === category ? "bg-black text-white" : "hover:bg-gray-100"
+          }`}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function GameCard({ game, onOpen }) {
+  const badge = game.allowed ? null : (
+    <span className="absolute left-3 top-3 text-xs bg-amber-500 text-white px-2 py-0.5 rounded-full shadow">
+      Permission required
+    </span>
+  );
+
+  return (
+    <div className="group relative rounded-2xl border overflow-hidden shadow-sm hover:shadow-md transition">
+      {badge}
+      <div className="aspect-video w-full overflow-hidden bg-gray-100">
+        <img src={game.thumb} alt={game.title} className="w-full h-full object-cover group-hover:scale-105 transition" />
+      </div>
+      <div className="p-3">
+        <div className="font-semibold">{game.title}</div>
+        <div className="text-sm text-gray-600 line-clamp-2">{game.desc}</div>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {game.tags.map((t) => (
+            <span key={t} className="text-xs px-2 py-0.5 rounded-full bg-gray-100 border">
+              {t}
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          {game.type === "embed" && game.allowed && (
+            <button onClick={() => onOpen(game)} className="px-3 py-1.5 text-sm rounded-xl bg-black text-white">
+              Play
+            </button>
+          )}
+          {game.type === "link" && game.allowed && (
+            <a href={game.url} target="_blank" rel="noreferrer" className="px-3 py-1.5 text-sm rounded-xl bg-black text-white">
+              Open
+            </a>
+          )}
+          {!game.allowed && (
+            <button
+              onClick={() => alert(game.policyNote || "Permission required.")}
+              className="px-3 py-1.5 text-sm rounded-xl border"
+            >
+              Learn more
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Modal({ open, onClose, game }) {
+  if (!open || !game) return null;
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-5xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <div className="font-semibold">{game.title}</div>
+          <button onClick={onClose} className="rounded-full border px-3 py-1">Close</button>
+        </div>
+        <div className="aspect-video bg-black">
+          {/* Only embed sources you own/are allowed to host */}
+          <iframe
+            src={game.embedSrc}
+            title={game.title}
+            className="w-full h-full"
+            allow="autoplay; gamepad; fullscreen"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [openGame, setOpenGame] = useState(null);
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return GAMES.filter((g) => {
+      const matchQ = !q ||
+        g.title.toLowerCase().includes(q) ||
+        g.desc.toLowerCase().includes(q) ||
+        g.tags.some((t) => t.toLowerCase().includes(q));
+      const matchC = category === "All" || g.categories.includes(category);
+      return matchQ && matchC;
+    });
+  }, [query, category]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+      <Header query={query} setQuery={setQuery} />
+      <CategoryBar category={category} setCategory={setCategory} />
+
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((g) => (
+            <GameCard key={g.id} game={g} onOpen={(game) => setOpenGame(game)} />
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center text-gray-500 py-20">
+            No games match your search.
+          </div>
+        )}
+      </main>
+
+      <footer className="border-t py-8 text-center text-sm text-gray-500">
+        <div className="max-w-6xl mx-auto px-4">
+          <p>
+            Built with ❤️. Add only games you have the rights to host or link. Respect school/guardian rules.
+          </p>
+        </div>
+      </footer>
+
+      <Modal open={!!openGame} onClose={() => setOpenGame(null)} game={openGame} />
+    </div>
+  );
+}
+
